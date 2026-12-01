@@ -1,9 +1,31 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategoryCard } from '@/components/CategoryCard';
 import { Colors } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const trimmedQuery = searchQuery.trim();
+
+  function handleCategoryPress(category: Category) {
+    Alert.alert(
+      category.name,
+      `You tapped ${category.name}. Item listings will open here in an upcoming milestone.`
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
@@ -24,14 +46,34 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search notebooks, snacks, study gear..."
-          placeholderTextColor={Colors.muted}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          accessibilityLabel="Search CampusStore items"
-        />
+        <View style={styles.searchBar}>
+          <TextInput
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search notebooks, snacks, study gear..."
+            placeholderTextColor={Colors.muted}
+            returnKeyType="search"
+            accessibilityLabel="Search CampusStore items"
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.clearButton,
+                pressed && styles.clearButtonPressed,
+              ]}
+              onPress={() => setSearchQuery('')}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {trimmedQuery.length > 0 && (
+          <Text style={styles.searchPreview}>Searching for: {trimmedQuery}</Text>
+        )}
       </View>
 
       <ScrollView
@@ -39,17 +81,23 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={true}>
-        <View style={styles.sectionPanel}>
+        <View style={styles.categorySection}>
           <Text style={styles.eyebrow}>CAMPUS ESSENTIALS</Text>
           <Text style={styles.sectionHeading}>Shop by Category</Text>
           <Text style={styles.sectionBody}>
-            Browse everyday college essentials stocked steps away from your lecture halls—from
-            ruled notebooks and lab supplies to quick snacks, cold drinks, and study desk gear.
+            Browse everyday college essentials stocked steps away from your lecture halls. Tap a
+            category below to preview what is stocked at North Block.
           </Text>
-          <Text style={styles.sectionBody}>
-            Category sections will appear here next so you can jump straight to the aisle you need
-            and check what is ready on the shelf before your next class starts.
-          </Text>
+
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                onPress={handleCategoryPress}
+              />
+            ))}
+          </View>
         </View>
 
         <View style={styles.editorialSection}>
@@ -75,8 +123,8 @@ export default function HomeScreen() {
         <View style={styles.editorialSection}>
           <Text style={styles.infoHeading}>What Launches Next</Text>
           <Text style={styles.infoBody}>
-            Interactive category shelves, live search filtering, item detail pages, and a pickup
-            bag will roll out across the upcoming milestones.
+            Live search filtering, item detail pages, and a campus pickup bag will roll out across
+            the upcoming milestones.
           </Text>
         </View>
       </ScrollView>
@@ -147,17 +195,45 @@ const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: 20,
     paddingBottom: 14,
+    gap: 8,
   },
-  searchInput: {
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingLeft: 14,
+    paddingRight: 8,
     minHeight: 46,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 10,
     fontSize: 15,
     color: Colors.ink,
+  },
+  clearButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: Colors.background,
+  },
+  clearButtonPressed: {
+    opacity: 0.7,
+  },
+  clearButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.accent,
+  },
+  searchPreview: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.accent,
+    paddingHorizontal: 2,
   },
   scrollView: {
     flex: 1,
@@ -168,12 +244,7 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
     gap: 20,
   },
-  sectionPanel: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 20,
+  categorySection: {
     gap: 10,
   },
   eyebrow: {
@@ -189,8 +260,15 @@ const styles = StyleSheet.create({
   },
   sectionBody: {
     fontSize: 15,
-    lineHeight: 23,
-    color: Colors.ink,
+    lineHeight: 22,
+    color: Colors.muted,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+    marginTop: 6,
   },
   editorialSection: {
     paddingTop: 18,

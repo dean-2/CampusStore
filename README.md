@@ -12,6 +12,15 @@ Milestone 1 establishes the Expo Router tab navigation layout under `src/app/` a
 - **Scrollable Body**: Uses a `ScrollView` with the `"Shop by Category"` heading, introductory copy, and North Block pickup details.
 - **Shared Theme Palette**: Defined in `src/constants/theme.ts` (`#F7F6F2` background, `#FFFFFF` surfaces, `#1E293B` ink, `#64748B` secondary text, `#1B4332` forest green accent).
 
+## Assignment 2 — Interactive Home + Data-Driven Categories
+
+Milestone 2 extends the Home screen in place with local state and reusable typed components:
+
+- **Controlled Search State**: Wires `searchQuery` with `useState('')` on the search `TextInput`, conditionally shows a `Clear` `Pressable` when non-empty, and renders a live `Searching for: ...` preview line below the box without filtering categories.
+- **Typed Category Data**: Defines `Category` (`id`, `name`, `image`) and 4 campus categories (`Stationery`, `Snacks & Drinks`, `Study Gear`, `Room Essentials`) in `src/data/categories.ts`.
+- **Reusable CategoryCard**: Added `src/components/CategoryCard.tsx` using accessible `Pressable`, `Image` with a neutral background fallback, and clean card typography.
+- **2-Column Flexbox Grid + Alerts**: Renders `categories.map(...)` under `"Shop by Category"` in a wrapped 2-column row layout and triggers `Alert.alert` with the tapped category name.
+
 ## Project Structure
 
 ```text
@@ -22,8 +31,12 @@ src/
 │       ├── _layout.tsx
 │       ├── index.tsx
 │       └── explore.tsx
-└── constants/
-    └── theme.ts
+├── components/
+│   └── CategoryCard.tsx
+├── constants/
+│   └── theme.ts
+└── data/
+    └── categories.ts
 ```
 
 ## Run with Expo

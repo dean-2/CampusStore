@@ -124,9 +124,9 @@ export type Product = {
 ### Milestone 4 — Filtered Product Catalog
 | Category Product Listing | Product `ADD` Alert |
 | :---: | :---: |
-| ![Assignment 4 Product List](docs/asssignment-4/assignment-4.1.jpg.jpeg) | ![Assignment 4 Add Alert](docs/asssignment-4/assignment-4.2.jpg.jpeg) |
+| ![Assignment 4 Product List](docs/assignment-4/assignment-4.1.jpg.jpeg) | ![Assignment 4 Add Alert](docs/assignment-4/assignment-4.2.jpg.jpeg) |
 
 ### Milestone 5 — Two-Column `FlatList` & Empty State
 | Two-Column `FlatList` Grid | Valid Empty Category (`ListEmptyComponent`) |
 | :---: | :---: |
-| ![Assignment 5 FlatList Grid](docs/assignment-5/assignment-5.1.jpg) | ![Assignment 5 Empty Category](docs/assignment-5/assignment-5.2.jpg) |
+| ![Assignment 5 FlatList Grid](docs/assignment-5/assignment-5.1.jpg.jpeg) | ![Assignment 5 Empty Category](docs/assignment-5/assignment-5.2.jpg.jpeg) |

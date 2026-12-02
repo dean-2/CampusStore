@@ -1,6 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,15 +15,13 @@ import { Colors } from '@/constants/theme';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
   const trimmedQuery = searchQuery.trim();
 
   function handleCategoryPress(category: Category) {
-    Alert.alert(
-      category.name,
-      `You tapped ${category.name}. Item listings will open here in an upcoming milestone.`
-    );
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   }
 
   return (

@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Alert,
+  FlatList,
   Image,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -17,10 +17,10 @@ import { products, type Product } from '@/data/products';
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const categoryId = Array.isArray(id) ? id[0] : id;
 
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  const category = categories.find((item) => item.id === categoryId);
 
   function handleBackToHome() {
     if (router.canGoBack()) {
@@ -37,52 +37,17 @@ export default function CategoryDetailScreen() {
     );
   }
 
-  return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-
-      {category ? (
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={true}>
-          <View style={styles.categoryCard}>
-            <View style={styles.imageWrapper}>
-              <Image
-                source={{ uri: category.image }}
-                style={styles.image}
-                resizeMode="cover"
-              />
-            </View>
-            <View style={styles.cardBody}>
-              <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
-              <Text style={styles.title}>{category.name}</Text>
-              <Text style={styles.locationText}>
-                North Block · {categoryProducts.length} items ready
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.sectionLabel}>AVAILABLE ITEMS</Text>
-
-          <View style={styles.productList}>
-            {categoryProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAdd={handleAddProduct}
-              />
-            ))}
-          </View>
-        </ScrollView>
-      ) : (
+  if (!category) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <Stack.Screen options={{ title: 'Category' }} />
         <View style={styles.notFoundContainer}>
           <View style={styles.notFoundCard}>
             <Text style={styles.eyebrow}>NOT FOUND</Text>
             <Text style={styles.title}>Category not found</Text>
-            <Text style={styles.placeholderBody}>
-              No campus category matches &ldquo;{id ?? 'unknown'}&rdquo;. Head back to Home to
-              choose an available aisle.
+            <Text style={styles.messageBody}>
+              No campus category matches &ldquo;{categoryId ?? 'unknown'}&rdquo;. Head back to
+              Home to choose an available aisle.
             </Text>
             <Pressable
               style={({ pressed }) => [
@@ -96,7 +61,71 @@ export default function CategoryDetailScreen() {
             </Pressable>
           </View>
         </View>
-      )}
+      </SafeAreaView>
+    );
+  }
+
+  const categoryProducts = products.filter(
+    (product) => product.categoryId === category.id
+  );
+  const itemCountLabel =
+    categoryProducts.length === 1
+      ? '1 item available'
+      : `${categoryProducts.length} items available`;
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <Stack.Screen options={{ title: category.name }} />
+
+      <FlatList
+        data={categoryProducts}
+        renderItem={({ item }) => (
+          <ProductCard product={item} onAdd={handleAddProduct} />
+        )}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={
+          categoryProducts.length > 0 ? styles.columnWrapper : undefined
+        }
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={true}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <View style={styles.categoryCard}>
+              <View style={styles.imageWrapper}>
+                <Image
+                  source={{ uri: category.image }}
+                  style={styles.image}
+                  resizeMode="cover"
+                />
+              </View>
+              <View style={styles.cardBody}>
+                <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
+                <Text style={styles.title}>{category.name}</Text>
+                <Text style={styles.countText}>
+                  {itemCountLabel} · North Block
+                </Text>
+              </View>
+            </View>
+
+            {categoryProducts.length > 0 && (
+              <Text style={styles.sectionLabel}>AVAILABLE ITEMS</Text>
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyCard}>
+            <Text style={styles.eyebrow}>SHELF RESTOCKING</Text>
+            <Text style={styles.emptyTitle}>
+              No products in {category.name} yet
+            </Text>
+            <Text style={styles.messageBody}>
+              This aisle is open at North Block, and items are currently being restocked. Check
+              back soon or browse another category from Home.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -106,13 +135,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
+  listContent: {
     padding: 20,
     paddingBottom: 32,
+  },
+  listHeader: {
     gap: 14,
+    marginBottom: 12,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
   categoryCard: {
     backgroundColor: Colors.surface,
@@ -145,20 +178,30 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.ink,
   },
-  locationText: {
+  countText: {
     fontSize: 13,
     fontWeight: '600',
     color: Colors.muted,
   },
   sectionLabel: {
-    marginTop: 4,
+    marginTop: 2,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
     color: Colors.muted,
   },
-  productList: {
-    gap: 12,
+  emptyCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 24,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.ink,
   },
   notFoundContainer: {
     flex: 1,
@@ -172,7 +215,7 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 10,
   },
-  placeholderBody: {
+  messageBody: {
     fontSize: 15,
     lineHeight: 22,
     color: Colors.muted,

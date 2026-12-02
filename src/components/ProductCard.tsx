@@ -19,12 +19,14 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
         />
       </View>
 
-      <View style={styles.details}>
+      <View style={styles.content}>
         <View>
           <Text style={styles.name} numberOfLines={2}>
             {product.name}
           </Text>
-          <Text style={styles.quantity}>{product.quantity}</Text>
+          <Text style={styles.quantity} numberOfLines={1}>
+            {product.quantity}
+          </Text>
         </View>
 
         <View style={styles.footer}>
@@ -48,63 +50,61 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
+    width: '48.5%',
     backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.border,
-    padding: 12,
-    gap: 12,
+    overflow: 'hidden',
   },
   imageWrapper: {
-    width: 92,
-    height: 92,
-    borderRadius: 10,
+    width: '100%',
+    aspectRatio: 4 / 3,
     backgroundColor: Colors.border,
-    overflow: 'hidden',
   },
   image: {
     width: '100%',
     height: '100%',
   },
-  details: {
+  content: {
     flex: 1,
     justifyContent: 'space-between',
+    padding: 12,
+    gap: 10,
   },
   name: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
-    lineHeight: 21,
+    lineHeight: 19,
     color: Colors.ink,
   },
   quantity: {
     marginTop: 3,
-    fontSize: 13,
+    fontSize: 12,
     color: Colors.muted,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 10,
-    gap: 8,
+    gap: 6,
   },
   price: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '700',
     color: Colors.ink,
   },
   addButton: {
     backgroundColor: Colors.accent,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: 8,
   },
   addButtonPressed: {
     opacity: 0.85,
   },
   addButtonText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
     color: Colors.surface,

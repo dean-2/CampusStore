@@ -29,6 +29,14 @@ Milestone 3 replaces the category alert placeholder with Expo Router dynamic sta
 - **Typed Navigation from Home**: Replaced `Alert.alert` in `src/app/(tabs)/index.tsx` with `useRouter()` and `router.push({ pathname: '/category/[id]', params: { id: category.id } })`.
 - **Dynamic Category Route**: Added `src/app/category/[id].tsx` reading `useLocalSearchParams<{ id?: string }>()`, looking up the matching entry with `categories.find(...)`, setting `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`, and rendering either the `"Products coming next"` placeholder or a `"Category not found"` fallback with a `"Back to Home"` `Pressable`.
 
+## Assignment 4 — Product Data & Reusable ProductCard
+
+Milestone 4 populates dynamic category screens with filtered campus products and an interactive `ADD` placeholder alert:
+
+- **Typed Product Catalog**: Added `Product` (`id`, `categoryId`, `name`, `price` as `number`, `quantity`, `image`) and 12 campus products (3 per category) in `src/data/products.ts`.
+- **Reusable ProductCard**: Added `src/components/ProductCard.tsx` displaying a fallback-backed `Image`, 2-line clamped `name`, pack `quantity`, `₹`-formatted price, and an accessible `ADD` `Pressable` invoking `onAdd(product)`.
+- **Filtered Product Listing**: Updated `src/app/category/[id].tsx` to filter `products` by `categoryId === id`, render items inside a `ScrollView` with `.map()` using `product.id` keys, and trigger a product-specific `"Cart Coming Soon"` `Alert.alert` when `ADD` is tapped.
+
 ## Project Structure
 
 ```text
@@ -42,11 +50,13 @@ src/
 │   └── category/
 │       └── [id].tsx
 ├── components/
-│   └── CategoryCard.tsx
+│   ├── CategoryCard.tsx
+│   └── ProductCard.tsx
 ├── constants/
 │   └── theme.ts
 └── data/
-    └── categories.ts
+    ├── categories.ts
+    └── products.ts
 ```
 
 ## Run with Expo

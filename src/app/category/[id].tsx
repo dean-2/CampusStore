@@ -1,15 +1,26 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProductCard } from '@/components/ProductCard';
 import { Colors } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
 
   function handleBackToHome() {
     if (router.canGoBack()) {
@@ -19,37 +30,53 @@ export default function CategoryDetailScreen() {
     router.replace('/');
   }
 
+  function handleAddProduct(product: Product) {
+    Alert.alert(
+      'Cart Coming Soon',
+      `${product.name} — cart functionality will be added in a future release.`
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
-      <View style={styles.container}>
-        {category ? (
-          <>
-            <View style={styles.categoryCard}>
-              <View style={styles.imageWrapper}>
-                <Image
-                  source={{ uri: category.image }}
-                  style={styles.image}
-                  resizeMode="cover"
-                />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
-                <Text style={styles.title}>{category.name}</Text>
-                <Text style={styles.locationText}>North Block · Main Campus</Text>
-              </View>
+      {category ? (
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={true}>
+          <View style={styles.categoryCard}>
+            <View style={styles.imageWrapper}>
+              <Image
+                source={{ uri: category.image }}
+                style={styles.image}
+                resizeMode="cover"
+              />
             </View>
-
-            <View style={styles.placeholderCard}>
-              <Text style={styles.placeholderHeading}>Products coming next</Text>
-              <Text style={styles.placeholderBody}>
-                Items for {category.name} will load here in the next milestone so you can check
-                stock and pricing before picking up at North Block.
+            <View style={styles.cardBody}>
+              <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
+              <Text style={styles.title}>{category.name}</Text>
+              <Text style={styles.locationText}>
+                North Block · {categoryProducts.length} items ready
               </Text>
             </View>
-          </>
-        ) : (
+          </View>
+
+          <Text style={styles.sectionLabel}>AVAILABLE ITEMS</Text>
+
+          <View style={styles.productList}>
+            {categoryProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAdd={handleAddProduct}
+              />
+            ))}
+          </View>
+        </ScrollView>
+      ) : (
+        <View style={styles.notFoundContainer}>
           <View style={styles.notFoundCard}>
             <Text style={styles.eyebrow}>NOT FOUND</Text>
             <Text style={styles.title}>Category not found</Text>
@@ -68,8 +95,8 @@ export default function CategoryDetailScreen() {
               <Text style={styles.backButtonText}>Back to Home</Text>
             </Pressable>
           </View>
-        )}
-      </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -79,10 +106,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  container: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     padding: 20,
-    gap: 16,
+    paddingBottom: 32,
+    gap: 14,
   },
   categoryCard: {
     backgroundColor: Colors.surface,
@@ -93,7 +123,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     width: '100%',
-    aspectRatio: 16 / 9,
+    height: 140,
     backgroundColor: Colors.border,
   },
   image: {
@@ -101,8 +131,8 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   cardBody: {
-    padding: 20,
-    gap: 6,
+    padding: 16,
+    gap: 4,
   },
   eyebrow: {
     fontSize: 11,
@@ -111,32 +141,28 @@ const styles = StyleSheet.create({
     color: Colors.accent,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
     color: Colors.ink,
   },
   locationText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     color: Colors.muted,
   },
-  placeholderCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 20,
-    gap: 8,
-  },
-  placeholderHeading: {
-    fontSize: 18,
+  sectionLabel: {
+    marginTop: 4,
+    fontSize: 11,
     fontWeight: '700',
-    color: Colors.ink,
-  },
-  placeholderBody: {
-    fontSize: 15,
-    lineHeight: 22,
+    letterSpacing: 0.8,
     color: Colors.muted,
+  },
+  productList: {
+    gap: 12,
+  },
+  notFoundContainer: {
+    flex: 1,
+    padding: 20,
   },
   notFoundCard: {
     backgroundColor: Colors.surface,
@@ -145,6 +171,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     padding: 24,
     gap: 10,
+  },
+  placeholderBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.muted,
   },
   backButton: {
     alignSelf: 'flex-start',
